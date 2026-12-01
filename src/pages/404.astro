@@ -1,0 +1,21 @@
+---
+import Base from "../layouts/Base.astro";
+import { mainPhone } from "../data/site";
+---
+<Base lang="uk" title="Сторінку не знайдено — Best Bud" description="Такої сторінки немає. Поверніться на головну Best Bud.">
+  <section class="section nf">
+    <div class="container nf__inner">
+      <h1>Такої сторінки немає</h1>
+      <p>Можливо, адреса змінилася. Поверніться на головну або подзвоніть нам.</p>
+      <div class="nf__actions">
+        <a class="btn btn--ghost" href="/">На головну</a>
+        <a class="btn btn--primary btn--nowrap" href={mainPhone.href}>Подзвонити</a>
+      </div>
+    </div>
+  </section>
+</Base>
+<style>
+  .nf__inner { display: grid; gap: var(--s-3); justify-items: start; min-height: 60svh; align-content: center; }
+  .nf h1 { font-size: var(--fs-h2); line-height: 1.05; text-wrap: balance; }
+  .nf__actions { display: flex; flex-wrap: wrap; gap: 12px; }
+</style>

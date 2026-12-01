@@ -1,0 +1,57 @@
+---
+// Final block: the phone is the largest element, then the address with a route, e-mail and socials (R-007). No form.
+import Icon from "./Icon.astro";
+import { phones, email, address, socials } from "../data/site";
+---
+<section id="visit" class="section visit on-primary" data-rec="R-007">
+  <div class="container visit__grid">
+    <div class="visit__main">
+      <h2>Приїжджайте на перегляд</h2>
+      <p class="visit__lead">Подзвоніть, щоб домовитися про час: покажемо містечко наживо, усі планування й допоможемо обрати будинок.</p>
+      <div class="visit__phones">
+        <a class="visit__phone" href={phones[0].href}>{phones[0].label}</a>
+        <a class="visit__phone visit__phone--second" href={phones[1].href}>{phones[1].label}</a>
+      </div>
+    </div>
+    <div class="visit__side">
+      <div class="visit__block">
+        <h3 class="visit__label">{address.office}</h3>
+        <p class="visit__addr">{address.line}</p>
+        <a class="btn btn--ghost" href={address.map} rel="noopener" target="_blank" data-rec="R-014"><Icon name="route" />Прокласти маршрут</a>
+      </div>
+      <div class="visit__block">
+        <h3 class="visit__label">Написати</h3>
+        <a class="link visit__mail" href={email.href}><Icon name="mail" />{email.label}</a>
+      </div>
+      <div class="visit__block">
+        <h3 class="visit__label">Соцмережі</h3>
+        <p class="visit__social">{socials.map((s) => <a class="link" href={s.href} rel="noopener" target="_blank">{s.label}</a>)}</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .visit { background: var(--color-primary); color: var(--color-on-primary); }
+  .visit__grid { display: grid; gap: var(--s-5); }
+  .visit__main { display: grid; gap: var(--s-3); align-content: start; }
+  .visit__lead { max-width: 46ch; }
+  .visit__phones { display: grid; gap: 4px; justify-items: start; padding-top: var(--s-2); }
+  .visit__phone { font: 600 clamp(2.5rem, 1.6rem + 3.6vw, 4.5rem)/1.05 var(--font-display); font-variant-numeric: lining-nums; color: var(--color-on-primary); text-decoration: none; white-space: nowrap; position: relative; display: inline-flex; align-items: center; min-height: 48px; }
+  .visit__phone::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: var(--color-accent); transform: scaleX(0); transform-origin: left; transition: transform var(--dur-fast) var(--ease-out); }
+  .visit__phone:hover::after { transform: scaleX(1); }
+  .visit__phone--second { font-size: clamp(1.75rem, 1.3rem + 1.6vw, 2.5rem); color: var(--color-on-primary-muted); }
+  .visit__side { display: grid; gap: var(--s-4); align-content: start; }
+  .visit__block { display: grid; gap: 8px; justify-items: start; padding-top: var(--s-2); border-top: 1px solid var(--color-on-primary-muted); }
+  .visit__label { font: 500 var(--fs-small)/1.4 var(--font-body); color: var(--color-on-primary-muted); }
+  .visit__addr { font: 600 1.75rem/1.15 var(--font-display); margin-bottom: 8px; }
+  .visit__social { display: flex; gap: var(--s-3); }
+  .visit__social .link, .visit__mail { min-height: 44px; }
+  @media (max-width: 380px) { .visit__phone { font-size: 2.25rem; } }
+  @media (min-width: 1024px) {
+    .visit__grid { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gutter); }
+    .visit__main { grid-column: 1 / span 7; }
+    .visit__side { grid-column: 9 / span 4; }
+  }
+  @media (prefers-reduced-motion: reduce) { .visit__phone::after { transition: none; } }
+</style>

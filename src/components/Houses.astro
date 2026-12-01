@@ -1,0 +1,250 @@
+---
+// Signature «Вулиця будинків» (concept § Розділи, houses): price index on the right, sticky showcase with the facade on the left.
+// Mobile: every house is a compact block (the same panels, stacked). Filter: Усі / Побудовано / Зі строком здачі.
+import { Picture } from "astro:assets";
+import Icon from "./Icon.astro";
+import FutureLink from "./FutureLink.astro";
+import { houses, mainPhone, NOTE_SOON } from "../data/site";
+
+const built = houses.filter((h) => h.status === "built").length;
+const term = houses.length - built;
+const statusText = (h: (typeof houses)[number]) => (h.status === "built" ? "Побудовано" : `Строк: ${h.term}`);
+---
+<section id="houses" class="section houses" data-rec="R-003">
+  <div class="container">
+    <div class="section__head houses__head">
+      <h2>Будинки й ціни</h2>
+      <p class="muted">9 планувань від 71 до 162 м². Ціна вказана за м²; точну вартість і умови акцій уточнить відділ продажу.</p>
+    </div>
+
+    <div class="filter" role="group" aria-label="Фільтр за статусом" data-filter>
+      <button type="button" class="filter__btn" aria-pressed="true" data-value="all">Усі <span class="filter__count">{houses.length}</span></button>
+      <button type="button" class="filter__btn" aria-pressed="false" data-value="built">Побудовано <span class="filter__count">{built}</span></button>
+      <button type="button" class="filter__btn" aria-pressed="false" data-value="term"><span>Зі строком<span class="filter__long"> здачі</span></span><span class="filter__count">{term}</span></button>
+    </div>
+
+    <div class="houses__layout">
+      <div class="showcase" data-showcase>
+        {houses.map((h, i) => (
+          <article class:list={["house", { "is-active": i === 0 }]} id={`house-${h.slug}`} data-house={h.slug} data-status={h.status} aria-labelledby={`house-${h.slug}-name`}>
+            <div class="house__media">
+              <Picture src={h.img} alt={h.alt} formats={["avif", "webp"]} widths={[320, 600, h.img.width].filter((w, j, a) => w <= h.img.width && a.indexOf(w) === j)} sizes="(min-width: 1024px) 600px, (min-width: 768px) 50vw, 100vw" quality={78} loading="lazy" decoding="async" class="house__img" />
+            </div>
+            <div class="house__body">
+              <div class="house__tags">
+                <span class:list={["badge", h.status === "built" ? "badge--built" : "badge--term"]}>
+                  {h.status === "built" && <Icon name="check" size={16} />}{statusText(h)}{h.status === "term" && <span class="visually-hidden"> (за даними сайту)</span>}
+                </span>
+                {h.promo && <span class="badge badge--promo">{h.promo}</span>}
+              </div>
+              <h3 class="house__name" id={`house-${h.slug}-name`}>{h.name}</h3>
+              <p class="house__price">{h.from && <span class="house__from">від</span>}<span class="figure">{h.price}</span><span class="house__unit">грн/м²</span></p>
+              <dl class="house__specs">
+                <div><dt>Площа</dt><dd>{h.area} м²</dd></div>
+                {h.plot && <div><dt>Ділянка</dt><dd>{h.plot}</dd></div>}
+                {h.bedrooms && <div><dt>Спальні</dt><dd>{h.bedrooms}</dd></div>}
+                {h.note && <div><dt>Тип</dt><dd>{h.note}</dd></div>}
+              </dl>
+              {h.promo && <p class="small muted house__terms">Умови акції — у відділі продажу.</p>}
+              <div class="house__actions">
+                <a class="btn btn--primary" href={mainPhone.href} data-rec="R-007"><Icon name="phone" />Подзвонити<span class="house__call-name"> щодо {h.name}</span></a>
+                <FutureLink note={NOTE_SOON} class="house__more">Планування й фото</FutureLink>
+              </div>
+            </div>
+          </article>
+        ))}
+        <p class="houses__empty small" hidden data-empty>Немає будинків із цим статусом. <a href={mainPhone.href}>Подзвоніть</a>, підкажемо.</p>
+      </div>
+
+      <div class="index" data-index>
+        <div class="index__head" aria-hidden="true">
+          <span>Модель</span><span>Площа</span><span>Статус</span><span class="index__num">Ціна за м²</span>
+        </div>
+        <ol class="index__list">
+          {houses.map((h, i) => (
+            <li data-status={h.status}>
+              <button type="button" class="row" aria-pressed={i === 0 ? "true" : "false"} aria-controls={`house-${h.slug}`} data-row={h.slug}>
+                <span class="row__name">{h.name}</span>
+                <span class="row__area">{h.area} м²</span>
+                <span class="row__status">{h.status === "built" ? <><Icon name="check" size={16} />Побудовано</> : h.term}</span>
+                <span class="row__price">{h.from ? "від " : ""}{h.price}<span class="visually-hidden"> грн/м²</span></span>
+              </button>
+            </li>
+          ))}
+        </ol>
+        <p class="small muted index__note">Строки здачі вказані за даними сайту; актуальний статус уточнюйте у відділі продажу.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .houses__head p { max-width: 52ch; }
+
+  /* Filter: segmented control */
+  .filter { display: inline-flex; flex-wrap: wrap; gap: 0; border: 1.5px solid var(--color-text); border-radius: var(--radius); margin-bottom: var(--s-4); max-width: 100%; }
+  .filter__btn { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border: 0; background: transparent; color: var(--color-text); font: 500 .9375rem/1.2 var(--font-body); cursor: pointer; transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out); }
+  .filter__btn + .filter__btn { border-left: 1.5px solid var(--color-text); }
+  .filter__btn:hover { background: var(--color-surface); }
+  .filter__btn[aria-pressed="true"] { background: var(--color-text); color: var(--color-bg); }
+  .filter__count { font-variant-numeric: tabular-nums; opacity: .8; }
+  :global(html:not(.js)) .filter { display: none; }
+
+  /* Mobile: house blocks */
+  .showcase { display: grid; gap: var(--s-4); }
+  .house { display: grid; gap: var(--s-2); }
+  .house[hidden] { display: none; }
+  .house__media { aspect-ratio: 11 / 5; overflow: hidden; background: var(--color-surface); border-radius: var(--radius); }
+  .house__media :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  .house__body { display: grid; gap: 12px; justify-items: start; }
+  .house__tags { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .house__name { font-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.75rem); line-height: 1.05; }
+  .house__price { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 8px; }
+  .house__price .figure { font-size: clamp(2.5rem, 2rem + 2vw, 4.5rem); font-variant-numeric: lining-nums tabular-nums; }
+  .house__from, .house__unit { font: 500 1rem/1 var(--font-body); color: var(--color-muted); }
+  .house__specs { display: flex; flex-wrap: wrap; gap: 8px 28px; margin: 0; }
+  .house__specs div { display: grid; }
+  .house__specs dt { font-size: var(--fs-small); color: var(--color-muted); }
+  .house__specs dd { margin: 0; font-weight: 500; font-variant-numeric: tabular-nums; }
+  .house__actions { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: var(--s-2); width: 100%; padding-top: 4px; }
+  .house__call-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .filter__long { display: none; }
+  .house__actions .btn { padding: 0 20px; }
+  .houses__empty a { font-weight: 500; }
+
+  /* Index rows: on a phone (with JS) the price list is the catalogue, the chosen house opens under its row. */
+  .index { display: none; }
+  :global(.js) .index { display: block; }
+  :global(.js) .showcase > .house { display: none; }
+  :global(.js) .house:not(.is-active) { display: none; }
+  :global(.js) .house.is-active .house__media { animation: show-fade 240ms ease-out; }
+  :global(.js) .house.is-active .house__body { animation: show-rise 240ms ease-out; }
+  .index__head { display: none; }
+  .index__list { list-style: none; border-top: 1.5px solid var(--color-text); }
+  .index__list li { border-bottom: 1px solid var(--color-line); }
+  .index__list li[hidden] { display: none; }
+  .index__list li > .house { padding: var(--s-2) 0 var(--s-4); }
+  .index__list li > .house .house__name, .index__list li > .house .house__price { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .row { scroll-margin-top: calc(var(--header-h) + 8px); width: 100%; min-height: 64px; display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "name price" "area status"; gap: 4px 16px; align-items: baseline; padding: 12px 8px; border: 0; border-radius: var(--radius); background: transparent; color: var(--color-text); text-align: left; font: 400 1rem/1.2 var(--font-body); cursor: pointer; transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out), transform 160ms var(--ease-out); }
+  .row:hover { background: var(--color-surface); }
+  .row:active { transform: scale(.995); }
+  .row[aria-pressed="true"] { background: var(--color-primary); color: var(--color-on-primary); }
+  .row[aria-pressed="true"]:focus-visible { outline-color: var(--color-text); }
+  .row__name { grid-area: name; font: 600 1.375rem/1.1 var(--font-display); overflow-wrap: break-word; min-width: 0; }
+  .row__area { grid-area: area; font-size: var(--fs-small); }
+  .row__status { grid-area: status; justify-self: end; display: inline-flex; align-items: center; gap: 4px; font-size: var(--fs-small); white-space: nowrap; }
+  .row__price { grid-area: price; text-align: right; font-weight: 500; }
+  .row__area, .row__price { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .index__note { padding: 16px 0 0; }
+
+  @media (max-width: 479px) {
+    .filter { display: grid; grid-template-columns: auto 1fr 1fr; width: 100%; }
+    .filter__btn { justify-content: center; padding: 0 8px; font-size: .875rem; }
+  }
+  @media (max-width: 359px) { .filter__count { display: none; } }
+  @media (min-width: 480px) { .filter__long { display: inline; } }
+  @media (min-width: 640px) {
+    .house__actions { display: flex; flex-wrap: wrap; gap: var(--s-1) var(--s-3); width: auto; }
+    .house__call-name { position: static; width: auto; height: auto; overflow: visible; clip: auto; white-space: normal; }
+  }
+
+  /* Desktop: index + sticky showcase */
+  @media (min-width: 1024px) {
+    .houses__layout { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gutter); align-items: start; }
+    .showcase { grid-column: 1 / span 6; position: sticky; top: calc(var(--header-h) + var(--s-3)); }
+    .index { display: block; grid-column: 7 / span 6; }
+
+    :global(.js) .showcase > .house.is-active { display: grid; }
+    .house__media { max-width: 600px; }
+    .house__actions .btn { min-height: 52px; }
+
+    .index__head { display: grid; grid-template-columns: minmax(0, 1fr) 64px 112px 104px; gap: 16px; padding: 0 16px 12px; font-size: var(--fs-small); color: var(--color-muted); border-bottom: 1.5px solid var(--color-text); }
+    .index__num { text-align: right; }
+    .index__list { border-top: 0; }
+    .row { min-height: 52px; grid-template-columns: minmax(0, 1fr) 64px 112px 104px; grid-template-areas: "name area status price"; gap: 16px; align-items: center; padding: 8px 16px; }
+    .row__name { font-size: 1.5rem; }
+    .row__area { font-size: 1rem; }
+    .row__status { justify-self: start; }
+    .index__note { padding: 16px 16px 0; }
+  }
+
+  /* Motion 2 «Рядок → фасад»: the new facade fades in, the figures rise 8px. */
+  @keyframes show-fade { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes show-rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: reduce) {
+    :global(.js) .house.is-active .house__media, :global(.js) .house.is-active .house__body { animation: none; }
+    .row:active { transform: none; }
+  }
+</style>
+
+<script>
+  const root = document.getElementById("houses");
+  if (root) {
+    const rows = Array.from(root.querySelectorAll<HTMLButtonElement>("[data-row]"));
+    const panels = Array.from(root.querySelectorAll<HTMLElement>("[data-house]"));
+    const filterBtns = Array.from(root.querySelectorAll<HTMLButtonElement>("[data-filter] button"));
+    const empty = root.querySelector<HTMLElement>("[data-empty]");
+    const desktop = window.matchMedia("(min-width: 1024px)");
+    let filter = "all";
+
+    const showcase = root.querySelector<HTMLElement>("[data-showcase]")!;
+    // Phone: the chosen house opens right under its row; desktop: it stands in the sticky showcase.
+    const place = () => {
+      const active = panels.find((p) => p.classList.contains("is-active"));
+      if (!active) return;
+      if (desktop.matches) {
+        if (active.parentElement !== showcase) showcase.insertBefore(active, empty);
+      } else {
+        const li = rows.find((r) => r.dataset.row === active.dataset.house)?.closest("li");
+        if (li && active.parentElement !== li) li.appendChild(active);
+      }
+    };
+    const select = (slug: string) => {
+      rows.forEach((r) => r.setAttribute("aria-pressed", String(r.dataset.row === slug)));
+      panels.forEach((p) => {
+        const on = p.dataset.house === slug;
+        p.classList.toggle("is-active", on);
+        if (!on && p.parentElement !== showcase) showcase.insertBefore(p, empty);
+      });
+      place();
+    };
+    desktop.addEventListener("change", place);
+    place();
+
+    rows.forEach((r) => {
+      r.addEventListener("click", () => {
+        select(r.dataset.row!);
+        if (!desktop.matches) r.scrollIntoView({ block: "nearest" });
+      });
+      r.addEventListener("focus", () => { if (desktop.matches) select(r.dataset.row!); });
+      let t = 0;
+      r.addEventListener("pointerenter", (e) => {
+        if (e.pointerType !== "mouse" || !desktop.matches) return;
+        t = window.setTimeout(() => select(r.dataset.row!), 90);
+      });
+      r.addEventListener("pointerleave", () => window.clearTimeout(t));
+    });
+
+    const applyFilter = () => {
+      const match = (s?: string) => filter === "all" || s === filter;
+      let first: string | undefined;
+      rows.forEach((r) => {
+        const li = r.closest("li")!;
+        const ok = match(li.dataset.status);
+        li.hidden = !ok;
+        if (ok && !first) first = r.dataset.row;
+      });
+      // Mobile: hide blocks; desktop: the showcase follows the selected row.
+      panels.forEach((p) => { p.hidden = !match(p.dataset.status); });
+      if (empty) empty.hidden = Boolean(first);
+      const active = rows.find((r) => r.getAttribute("aria-pressed") === "true");
+      if (first && (!active || active.closest("li")!.hidden)) select(first);
+    };
+
+    filterBtns.forEach((b) => b.addEventListener("click", () => {
+      filter = b.dataset.value || "all";
+      filterBtns.forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+      applyFilter();
+    }));
+  }
+</script>

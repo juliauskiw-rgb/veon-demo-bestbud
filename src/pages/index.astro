@@ -1,0 +1,58 @@
+---
+// Best Bud homepage (design/concept.md): hero → houses → towns → build → video → about → visit.
+import Base from "../layouts/Base.astro";
+import Header from "../components/Header.astro";
+import Hero from "../components/Hero.astro";
+import Houses from "../components/Houses.astro";
+import Towns from "../components/Towns.astro";
+import Build from "../components/Build.astro";
+import Video from "../components/Video.astro";
+import About from "../components/About.astro";
+import Visit from "../components/Visit.astro";
+import Footer from "../components/Footer.astro";
+import CallBar from "../components/CallBar.astro";
+import heroWide from "../assets/img/hero-wide.jpg";
+import heroMobile from "../assets/img/hero-mobile.jpg";
+import { srcset } from "../lib/img";
+import { phones, email, socials } from "../data/site";
+
+const title = "Будинки в Крюківщині від забудовника — Best Bud";
+const description = "Котеджне містечко Beverly Hills Residence у Крюківщині: 9 планувань 71–162 м² від 35 000 грн/м², 7 хв до м. Теремки. Подзвоніть і приїжджайте на перегляд.";
+
+// LCP: the hero panorama is preloaded in AVIF for both crops.
+const wideAvif = await srcset(heroWide, [640, 1024, 1600, 2400], "avif");
+const mobileAvif = await srcset(heroMobile, [480, 800, 1200], "avif");
+
+const org = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      name: "Best Bud",
+      telephone: phones.map((p) => p.href.replace("tel:", "")),
+      email: email.label,
+      address: { "@type": "PostalAddress", streetAddress: "вул. Ділова, 2", addressLocality: "с. Крюківщина", addressRegion: "Київська обл.", addressCountry: "UA" },
+      sameAs: socials.map((s) => s.href),
+    },
+    { "@type": "WebSite", name: "Best Bud", inLanguage: "uk" },
+  ],
+};
+
+---
+<Base lang="uk" title={title} description={description} rec="R-009,R-016,R-017,S-GA-R002,W-R002">
+  <Fragment slot="head">
+    <link rel="preload" as="image" type="image/avif" imagesrcset={wideAvif} imagesizes="100vw" media="(min-width: 768px)" fetchpriority="high" />
+    <link rel="preload" as="image" type="image/avif" imagesrcset={mobileAvif} imagesizes="100vw" media="(max-width: 767px)" fetchpriority="high" />
+    <script type="application/ld+json" set:html={JSON.stringify(org)} />
+  </Fragment>
+  <Header slot="header" />
+  <Hero wideAvif={wideAvif} mobileAvif={mobileAvif} />
+  <Houses />
+  <Towns />
+  <Build />
+  <Video />
+  <About />
+  <Visit />
+  <Footer slot="footer" />
+  <CallBar slot="footer" />
+</Base>

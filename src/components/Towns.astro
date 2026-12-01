@@ -1,0 +1,83 @@
+---
+// Two towns on the green band, not equal: Beverly Hills (7 cols, entrance panorama) and Exclusive Residence (5 cols, type panel).
+// Facts: C-013, C-014 and the town texts of the client's homepage.
+import { Picture } from "astro:assets";
+import FutureLink from "./FutureLink.astro";
+import town from "../assets/img/town-beverly.jpg";
+import Icon from "./Icon.astro";
+import { NOTE_SOON, mainPhone } from "../data/site";
+---
+<section id="towns" class="section towns on-primary" data-rec="R-005">
+  <div class="container">
+    <div class="section__head">
+      <h2>Два містечка в Крюківщині</h2>
+    </div>
+    <div class="towns__grid">
+      <article class="town town--main" aria-labelledby="town-bh">
+        <div class="town__pano pan">
+          <Picture src={town} alt="В'їзна група Beverly Hills Residence і вулиця містечка" formats={["avif", "webp"]} widths={[640, 1024, 1448]} sizes="(min-width: 1024px) 58vw, 100vw" quality={76} loading="lazy" decoding="async" class="pan__img" />
+        </div>
+        <h3 id="town-bh" class="town__name">Beverly Hills Residence</h3>
+        <p class="town__lead">Котеджне містечко закритого типу: готові й заселені будинки, облаштовані вулиці.</p>
+        <dl class="town__facts">
+          <div><dt>Дорога</dt><dd>близько 5 хв до Києва, близько 7 хв до метро «Теремки»</dd></div>
+          <div><dt>Поруч</dt><dd>NOVUS, кав'ярні, магазини, школи, дитячі садочки</dd></div>
+          <div><dt>Безпека</dt><dd>закрита територія, відеоспостереження</dd></div>
+          <div><dt>Світло</dt><dd>аварійне живлення і потужний генератор на випадок тривалих відключень</dd></div>
+          <div><dt>Для дітей і прогулянок</dt><dd>власний великий парк, дитячі та спортивні майданчики</dd></div>
+          <div><dt>Будинки</dt><dd>9 планувань, у кожного власне подвір'я та паркомісце</dd></div>
+        </dl>
+        <FutureLink note={NOTE_SOON}>Про Beverly Hills Residence</FutureLink>
+      </article>
+
+      <article class="town town--second" aria-labelledby="town-ex">
+        <p class="town__mark"><span class="town__num">4</span> планування</p>
+        <h3 id="town-ex" class="town__name">Exclusive Residence</h3>
+        <p class="town__lead">Житловий комплекс у самому серці Крюківщини: власний будинок і вся інфраструктура поруч.</p>
+        <dl class="town__facts">
+          <div><dt>Дорога</dt><dd>центр Крюківщини</dd></div>
+          <div><dt>Поруч</dt><dd>Крюківщинський ринок, магазини, супермаркети, кав'ярні, школи, дитячі садочки</dd></div>
+          <div><dt>Для кого</dt><dd>планування для пари або родини з дітьми</dd></div>
+        </dl>
+        <div class="town__invite">
+          <p>Запрошуємо на перегляд: познайомтеся з комплексом і оберіть одне з 4 планувань.</p>
+          <a class="btn btn--ghost btn--nowrap" href={mainPhone.href}><Icon name="phone" />Домовитися про перегляд</a>
+          <FutureLink note={NOTE_SOON}>Про Exclusive Residence</FutureLink>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<style>
+  .towns { background: var(--color-primary); color: var(--color-on-primary); }
+  .towns__grid { display: grid; gap: var(--s-5); }
+  .town { display: grid; gap: var(--s-2); align-content: start; justify-items: start; min-width: 0; }
+  .town__pano { width: 100%; aspect-ratio: 1448 / 410; overflow: hidden; border-radius: var(--radius); background: var(--color-text); margin-bottom: var(--s-1); }
+  .town__pano :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  .town__name { font-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.5rem); line-height: 1.05; }
+  .town__lead { color: var(--color-on-primary); max-width: 52ch; }
+  .town__facts { margin: var(--s-1) 0 0; width: 100%; display: grid; }
+  .town__facts div { display: grid; gap: 2px; padding: 12px 0; border-top: 1px solid var(--color-on-primary-muted); }
+  .town__facts div:last-child { border-bottom: 1px solid var(--color-on-primary-muted); }
+  .town__facts dt { font-size: var(--fs-small); color: var(--color-on-primary-muted); }
+  .town__facts dd { margin: 0; font-weight: 500; }
+  .town__mark { display: flex; align-items: baseline; gap: 12px; margin-bottom: var(--s-1); font: 500 1.125rem/1 var(--font-body); color: var(--color-on-primary); }
+  .town__num { font: 600 clamp(6rem, 4rem + 8vw, 10rem)/.8 var(--font-display); font-variant-numeric: lining-nums; }
+  .town--second { padding-top: var(--s-4); border-top: 2px solid var(--color-on-primary); }
+  .town__invite { display: grid; gap: var(--s-2); justify-items: start; padding-top: var(--s-3); }
+  .town--second { grid-template-rows: auto auto auto auto 1fr; }
+
+  @media (min-width: 600px) {
+    .town__facts div { grid-template-columns: 9.5rem minmax(0, 1fr); gap: var(--s-2); align-items: baseline; }
+  }
+  @media (min-width: 1024px) {
+    .towns__grid { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gutter); align-items: start; }
+    .town--main { grid-column: 1 / span 7; }
+    .towns__grid { align-items: stretch; }
+    .town--second { grid-column: 9 / span 4; align-self: stretch; padding: var(--s-4); border: 1px solid var(--color-on-primary-muted); border-radius: var(--radius); }
+    .town--second .town__invite { margin-top: auto; }
+    .town__facts div { grid-template-columns: 8.5rem minmax(0, 1fr); }
+  }
+
+</style>

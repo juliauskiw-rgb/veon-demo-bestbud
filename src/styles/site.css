@@ -1,0 +1,78 @@
+/* Shared Best Bud styles: type scale, buttons, badges, FutureLink look. Tokens only (tokens.css). */
+html { overflow-x: clip; }
+body { overflow-x: clip; font-size: var(--fs-body); font-weight: 400; }
+::selection { background: var(--color-primary); color: var(--color-on-primary); }
+html { scrollbar-color: var(--color-muted) var(--color-bg); caret-color: var(--color-text); }
+
+h1, h2, h3 { font-family: var(--font-display); font-weight: 600; margin: 0; color: inherit; font-variant-numeric: lining-nums; }
+h2 { font-size: var(--fs-h2); line-height: 1.05; letter-spacing: -.005em; }
+h3 { font-size: var(--fs-h3); line-height: 1.15; }
+p { margin: 0; max-width: 65ch; }
+ul, ol { margin: 0; padding: 0; }
+.figure { font-family: var(--font-display); font-weight: 600; font-size: var(--fs-figure); line-height: 1; font-variant-numeric: lining-nums tabular-nums; }
+.small { font-size: var(--fs-small); line-height: 1.4; }
+.muted { color: var(--color-muted); }
+.nowrap { white-space: nowrap; }
+
+.section { padding-block: var(--section-gap); }
+.section__head { display: grid; gap: var(--s-2); margin-bottom: var(--s-4); }
+@media (min-width: 1024px) { .section__head { margin-bottom: var(--s-5); } }
+
+/* Buttons: one filled recipe (accent), one outline recipe. */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 12px;
+  min-height: var(--btn-h); padding: 0 24px; border-radius: var(--radius);
+  font: 500 1rem/1.2 var(--font-body); text-decoration: none; text-align: center;
+  border: 1.5px solid transparent; cursor: pointer;
+  transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out), transform 160ms var(--ease-out);
+}
+.btn .icon { flex: none; transition: transform var(--dur-fast) var(--ease-out); }
+.btn:hover .icon { transform: translateX(3px); }
+.btn:active { transform: scale(.98); }
+.btn--primary { background: var(--color-accent); color: var(--color-accent-ink); }
+.btn--primary:hover { background: var(--color-accent-hover); }
+.btn--ghost { background: transparent; color: var(--color-text); border-color: var(--color-text); }
+.btn--ghost:hover { background: var(--color-text); color: var(--color-bg); }
+.on-primary .btn--ghost { color: var(--color-on-primary); border-color: var(--color-on-primary); }
+.on-primary .btn--ghost:hover { background: var(--color-on-primary); color: var(--color-primary); }
+.btn--block { width: 100%; }
+.btn:disabled, .btn[aria-disabled="true"] { opacity: .55; cursor: not-allowed; transform: none; }
+.btn--nowrap { white-space: nowrap; }
+@media (max-width: 399px) { .btn { padding: 0 16px; } }
+.label-long { display: none; }
+@media (min-width: 1360px) { .label-long { display: inline; } .label-short { display: none; } }
+
+/* Text link with an icon (map, mail, socials). */
+.link { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .2em; transition: color var(--dur-fast) var(--ease-out); }
+.link:hover { text-decoration-thickness: 2px; }
+
+/* Badges */
+.badge { display: inline-flex; align-items: center; gap: 8px; padding: 4px 8px; border-radius: var(--radius); font: 500 var(--fs-small)/1.3 var(--font-body); }
+.badge--promo { background: var(--color-accent); color: var(--color-accent-ink); }
+.badge--built { border: 1.5px solid var(--color-primary); color: var(--color-primary); }
+.badge--term { color: var(--color-muted); padding-inline: 0; }
+
+/* FutureLink: dotted underline, a part of the design, not an error. */
+.future-link[aria-disabled="true"] { gap: 8px; min-height: 44px; color: inherit; text-decoration: underline dotted var(--color-muted); text-decoration-thickness: 1.5px; text-underline-offset: .25em; cursor: help; }
+.on-primary .future-link { text-decoration-color: var(--color-on-primary-muted); }
+.future-link__note[aria-hidden="true"] { left: 0; transform: translateY(-4px); font-family: var(--font-body); font-weight: 500; text-decoration: none; }
+.future-link:hover .future-link__note, .future-link:focus-visible .future-link__note { transform: translateY(0); }
+/* Touch: a tap focuses the item, the note shows on focus too. */
+.future-link:focus .future-link__note { opacity: 1; transform: translateY(0); }
+.on-primary .future-link__note[aria-hidden="true"] { background: var(--color-on-primary); color: var(--color-primary); }
+
+@media (prefers-reduced-motion: reduce) {
+  .btn:hover .icon, .btn:active { transform: none; }
+  .future-link__note[aria-hidden="true"], .future-link:hover .future-link__note, .future-link:focus-visible .future-link__note { transform: none; }
+}
+
+/* Motion 3 «Панорама на ходу»: a photo inside its frame moves up to 4% with the scroll (CSS only, desktop, if supported). */
+@supports (animation-timeline: view()) {
+  @media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+    .pan img { animation: pan-walk linear both; animation-timeline: view(); animation-range: cover 0% cover 100%; }
+  }
+}
+@keyframes pan-walk { from { transform: scale(1.08) translateX(2%); } to { transform: scale(1.08) translateX(-2%); } }
+
+/* Fixed header: its height is reserved, content never shifts. */
+main { padding-top: var(--header-h); }

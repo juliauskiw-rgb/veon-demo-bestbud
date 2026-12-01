@@ -1,0 +1,82 @@
+---
+// Hero «заголовок замість неба»: H1 on the stone paper where the sky was, the park panorama starts at the horizon below.
+// Two crops of 1698390416753808.jpg (concept § Перший екран): wide x0–2760 y880–1850, mobile 4:3 x300–2100 y800–2150.
+import Icon from "./Icon.astro";
+import heroWide from "../assets/img/hero-wide.jpg";
+import heroMobile from "../assets/img/hero-mobile.jpg";
+import { srcset, single } from "../lib/img";
+import { mainPhone } from "../data/site";
+
+interface Props { wideAvif: string; mobileAvif: string; }
+const { wideAvif, mobileAvif } = Astro.props;
+const WIDE = [640, 1024, 1600, 2400];
+const MOBILE = [480, 800, 1200];
+const wideWebp = await srcset(heroWide, WIDE, "webp");
+const mobileWebp = await srcset(heroMobile, MOBILE, "webp");
+const fallback = await single(heroWide, 1600, "jpg");
+---
+<section id="hero" class="hero" data-rec="R-001,R-002,S-GA-R003">
+  <div class="container hero__grid">
+    <h1 class="hero__title">Будинок у Крюківщині за 7 хвилин від метро «Теремки»</h1>
+    <div class="hero__aside">
+      <p class="hero__lead">Закрите котеджне містечко Beverly Hills Residence: готові й заселені будинки, власний парк, 9 планувань на будь-який бюджет; до Києва близько 5 хвилин.</p>
+      <div class="hero__actions">
+        <a class="btn btn--primary" href={mainPhone.href} data-rec="R-007"><Icon name="phone" /><span class="label-long">Подзвонити й домовитися про перегляд</span><span class="label-short">Домовитися про перегляд</span></a>
+        <a class="btn btn--ghost" href="#houses">Обрати будинок</a>
+      </div>
+    </div>
+  </div>
+  <div class="hero__pano" data-rec="R-011,R-012,R-013">
+    <picture>
+      <source media="(min-width: 768px)" type="image/avif" srcset={wideAvif} sizes="100vw" />
+      <source media="(min-width: 768px)" type="image/webp" srcset={wideWebp} sizes="100vw" />
+      <source type="image/avif" srcset={mobileAvif} sizes="100vw" />
+      <source type="image/webp" srcset={mobileWebp} sizes="100vw" />
+      <img class="hero__img" src={fallback.src} width={heroWide.width} height={heroWide.height}
+        alt="Парк містечка Beverly Hills Residence: дерев'яна пергола, ялина, газон і бруківка" fetchpriority="high" loading="eager" decoding="async" />
+    </picture>
+  </div>
+</section>
+
+<style>
+  .hero { padding-top: var(--s-4); }
+  .hero__grid { display: grid; gap: var(--s-3); padding-bottom: var(--s-4); }
+  .hero__title { font-size: var(--fs-h1); font-weight: 600; line-height: 1.02; letter-spacing: -.01em; max-width: 16ch; text-wrap: balance; overflow-wrap: break-word; min-width: 0; }
+  .hero__aside { display: grid; gap: var(--s-3); }
+  .hero__lead { font-size: 1.0625rem; color: var(--color-text); max-width: 44ch; }
+  .hero__actions { display: grid; gap: 12px; }
+  .hero__actions .btn { width: 100%; white-space: nowrap; }
+
+  .hero__pano { position: relative; overflow: hidden; aspect-ratio: 4 / 3; max-height: 62svh; background: var(--color-surface); }
+  .hero__pano picture, .hero__img { width: 100%; height: 100%; }
+  .hero__img { object-fit: cover; }
+
+  @media (min-width: 560px) {
+    .hero__actions { grid-template-columns: auto auto; justify-content: start; }
+    .hero__actions .btn { width: auto; }
+  }
+  @media (min-width: 768px) {
+    .hero__pano { aspect-ratio: 2760 / 970; max-height: 520px; }
+  }
+  @media (min-width: 1024px) {
+    .hero { padding-top: var(--s-5); }
+    .hero__grid { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gutter); align-items: end; padding-bottom: var(--s-4); }
+    .hero__title { grid-column: 1 / span 8; max-width: none; }
+    .hero__aside { grid-column: 9 / span 4; padding-bottom: .35em; }
+    .hero__actions { grid-template-columns: 1fr; }
+    .hero__actions .btn { width: 100%; }
+  }
+
+  /* Motion 1 «Горизонт відкривається»: the panorama is painted from the first frame, only clip and scale move. */
+  @media (prefers-reduced-motion: no-preference) {
+    .hero__pano { animation: horizon-open 900ms cubic-bezier(.2, .7, .2, 1) backwards; }
+    .hero__img { animation: horizon-scale 900ms cubic-bezier(.2, .7, .2, 1) backwards; }
+    @media (max-width: 767px) {
+      .hero__pano { animation: horizon-open-sm 600ms cubic-bezier(.2, .7, .2, 1) backwards; }
+      .hero__img { animation: none; }
+    }
+  }
+  @keyframes horizon-open { from { clip-path: inset(0 6%); } to { clip-path: inset(0 0); } }
+  @keyframes horizon-open-sm { from { clip-path: inset(0 3%); } to { clip-path: inset(0 0); } }
+  @keyframes horizon-scale { from { transform: scale(1.04); } to { transform: scale(1); } }
+</style>

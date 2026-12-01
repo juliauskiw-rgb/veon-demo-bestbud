@@ -1,0 +1,53 @@
+---
+// Mobile call bar (concept § Навігація): after the first screen, hides when «visit» or the footer is in view.
+import Icon from "./Icon.astro";
+import { mainPhone } from "../data/site";
+---
+<div class="callbar" data-callbar data-rec="R-007" aria-hidden="true">
+  <a class="btn btn--primary" href={mainPhone.href} tabindex="-1"><Icon name="phone" />Подзвонити</a>
+  <a class="btn btn--ghost" href="#houses" tabindex="-1">Будинки</a>
+</div>
+
+<style>
+  .callbar { display: none; }
+  @media (max-width: 1023px) {
+    :global(.js) .callbar {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; display: grid; grid-template-columns: 1.4fr 1fr; gap: 8px;
+      padding: 8px var(--side) calc(8px + env(safe-area-inset-bottom)); background: var(--color-bg); border-top: 1px solid var(--color-line);
+      transform: translateY(110%); transition: transform 240ms var(--ease-out);
+    }
+    :global(.js) .callbar.is-shown { transform: none; }
+    .callbar .btn { min-height: 52px; padding: 0 12px; }
+  }
+  @media (prefers-reduced-motion: reduce) { :global(.js) .callbar { transition: none; } }
+</style>
+
+<script>
+  const bar = document.querySelector<HTMLElement>("[data-callbar]");
+  const hero = document.getElementById("hero");
+  const ends = [document.getElementById("visit"), document.querySelector("[data-footer]")].filter(Boolean) as Element[];
+  if (bar && hero && "IntersectionObserver" in window) {
+    let pastHero = false;
+    const atEnd = new Set<Element>();
+    const links = bar.querySelectorAll("a");
+    const update = () => {
+      const show = pastHero && atEnd.size === 0;
+      bar.classList.toggle("is-shown", show);
+      bar.setAttribute("aria-hidden", String(!show));
+      links.forEach((a) => (show ? a.removeAttribute("tabindex") : a.setAttribute("tabindex", "-1")));
+    };
+    // Shown as soon as the hero is half gone (e.g. right after «Обрати будинок»).
+    const onScroll = () => {
+      const r = hero.getBoundingClientRect();
+      const next = r.bottom < window.innerHeight * 0.6;
+      if (next !== pastHero) { pastHero = next; update(); }
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    const endIo = new IntersectionObserver((entries) => {
+      entries.forEach((e) => (e.isIntersecting ? atEnd.add(e.target) : atEnd.delete(e.target)));
+      update();
+    });
+    ends.forEach((el) => endIo.observe(el));
+  }
+</script>

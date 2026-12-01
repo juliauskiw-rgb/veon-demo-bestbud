@@ -1,0 +1,69 @@
+---
+// One video behind a facade: the cover is a button, the youtube-nocookie iframe loads only after a click (R-004, R-014).
+import { Picture } from "astro:assets";
+import Icon from "./Icon.astro";
+import FutureLink from "./FutureLink.astro";
+import cover from "../assets/img/video-cover.jpg";
+import { mainPhone, socials, NOTE_SOON } from "../data/site";
+const youtube = socials[1];
+---
+<section id="video" class="section video" data-rec="R-004,R-009,R-014">
+  <div class="container">
+    <div class="section__head"><h2>Містечко на відео</h2></div>
+    <div class="video__grid">
+    <div class="video__frame" data-video="RrtxqNYt0WU">
+      <button type="button" class="video__play pan" data-video-play aria-label="Відтворити відео про містечко (YouTube)">
+        <Picture src={cover} alt="" formats={["avif", "webp"]} widths={[480, 800, 1280]} sizes="(min-width: 1024px) 66vw, 100vw" quality={74} loading="lazy" decoding="async" class="video__cover" />
+        <span class="video__icon"><Icon name="play" size={28} /></span>
+      </button>
+    </div>
+    <div class="video__aside">
+      <p>Подивіться відео з каналу Best Bud, а потім приїжджайте побачити містечко наживо.</p>
+      <a class="btn btn--primary btn--nowrap" href={mainPhone.href} data-rec="R-007"><Icon name="phone" />Домовитися про перегляд<span class="label-long"> наживо</span></a>
+      <div class="video__links">
+        <a class="link" href={youtube.href} rel="noopener" target="_blank">Усі відео на YouTube</a>
+        <FutureLink note={NOTE_SOON}>3D-тур</FutureLink>
+      </div>
+    </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .video__grid { display: grid; gap: var(--s-4); }
+  .video__frame { position: relative; aspect-ratio: 16 / 9; overflow: hidden; border-radius: var(--radius); background: var(--color-text); }
+  .video__play { position: absolute; inset: 0; width: 100%; height: 100%; padding: 0; border: 0; background: transparent; cursor: pointer; }
+  .video__play :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  .video__icon { position: absolute; inset: 0; margin: auto; display: grid; place-items: center; width: 76px; height: 76px; border-radius: var(--radius); background: var(--color-accent); color: var(--color-accent-ink); transition: transform var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out); }
+  .video__play:hover .video__icon { background: var(--color-accent-hover); transform: scale(1.06); }
+  .video__play:active .video__icon { transform: scale(.98); }
+  .video__play:focus-visible { outline-offset: -4px; outline-color: var(--color-on-primary); }
+  .video__frame :global(iframe) { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+  .video__aside { display: grid; gap: var(--s-3); align-content: start; justify-items: start; }
+  .video__links { display: flex; flex-wrap: wrap; gap: 4px var(--s-3); align-items: center; }
+  @media (max-width: 559px) { .video__aside .btn { width: 100%; } }
+  @media (min-width: 1024px) {
+    .video__grid { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gutter); align-items: center; }
+    .video__frame { grid-column: 1 / span 8; }
+    .video__aside { grid-column: 9 / span 4; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .video__icon, .video__play:hover .video__icon, .video__play:active .video__icon { transform: none; transition: none; }
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>("[data-video]").forEach((frame) => {
+    const btn = frame.querySelector<HTMLButtonElement>("[data-video-play]");
+    btn?.addEventListener("click", () => {
+      const iframe = document.createElement("iframe");
+      iframe.src = `https://www.youtube-nocookie.com/embed/${frame.dataset.video}?autoplay=1&rel=0`;
+      iframe.title = "Відео про котеджне містечко Best Bud";
+      iframe.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture";
+      iframe.allowFullscreen = true;
+      iframe.referrerPolicy = "strict-origin-when-cross-origin";
+      btn.replaceWith(iframe);
+      iframe.focus();
+    });
+  });
+</script>

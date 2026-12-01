@@ -1,0 +1,65 @@
+/* Hallmark · shape: custom street (panorama horizon + price index) · genre: editorial · theme: custom · job: visit (+ buy) · idea: "Сторінка — вулиця містечка: панорами задають горизонт, будинки стоять рядком прайсу з м² і грн/м²" · vibe: "конкретна, світла, архітектурна, спокійна, з цифрами"
+ * paper: #E8EAE4 · accent: #F48900 · display: Sofia Sans Condensed · body: IBM Plex Sans · hero: H1 на місці неба над панорамою парку, підзаголовок і дві кнопки праворуч · nav: зелена закріплена смуга з 6 якорями і кнопкою дзвінка · footer: камінь, логотип на зеленій плашці, контакти · imagery: client photos · signature: індекс-прайс із вітриною фасаду
+ * axes: light/display-condensed/chromatic-orange · posture: committed · contrast: pass · fold: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H4 E4 S5 R4 V4 · weakest: P, a builder page can drift into brochure; led with minutes to the metro in H1 and the price index instead of cards */
+/* Hallmark · waive 59 · sections sit 104px apart at 1440 (98px measured hero→houses) · concept.md fixes the 8-step rhythm with 104px between sections; neighbouring sections change surface (stone, green, sand), which carries the break */
+/* Hallmark · waive 23 · .video__icon is a 76px play button filled with the accent, under 1% of the viewport · the accent marks actions on this page (posture: committed), and play is an action */
+/* Hallmark · answer F25 · phone hides the desktop price index (the same facts live in the house blocks) and the per-house promo line (stated once in the section lead) */
+/* Client design tokens from design/concept.md (veon-concept: colors, fonts). One token system for the whole site. */
+
+/* Self-hosted fonts (SIL OFL 1.1): latin + cyrillic subsets, font-display: swap. */
+@font-face { font-family: "Sofia Sans Condensed"; src: url("/fonts/sofia-sans-condensed-cyrillic-wght.woff2") format("woff2"); font-weight: 100 900; font-style: normal; font-display: swap; unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+@font-face { font-family: "Sofia Sans Condensed"; src: url("/fonts/sofia-sans-condensed-latin-wght.woff2") format("woff2"); font-weight: 100 900; font-style: normal; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "IBM Plex Sans"; src: url("/fonts/ibm-plex-sans-cyrillic-400.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+@font-face { font-family: "IBM Plex Sans"; src: url("/fonts/ibm-plex-sans-latin-400.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "IBM Plex Sans"; src: url("/fonts/ibm-plex-sans-cyrillic-500.woff2") format("woff2"); font-weight: 500; font-style: normal; font-display: swap; unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+@font-face { font-family: "IBM Plex Sans"; src: url("/fonts/ibm-plex-sans-latin-500.woff2") format("woff2"); font-weight: 500; font-style: normal; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+/* Metric-matched fallbacks: less layout shift while the web fonts load. */
+@font-face { font-family: "Sofia Fallback"; src: local("Arial Narrow"), local("ArialNarrow"), local("Roboto Condensed"), local("Arial"); size-adjust: 88%; ascent-override: 98%; descent-override: 26%; line-gap-override: 0%; }
+@font-face { font-family: "Plex Fallback"; src: local("Arial"), local("Helvetica"); size-adjust: 102%; ascent-override: 100%; descent-override: 27%; line-gap-override: 0%; }
+
+:root {
+  /* colour */
+  --color-bg: #E8EAE4;          /* камінь бруківки: тло */
+  --color-surface: #F6F6F1;     /* штукатурка фасадів */
+  --color-text: #17261F;        /* хвоя туї */
+  --color-muted: #4A5850;       /* другорядний текст, межі полів */
+  --color-primary: #24453A;     /* зелена фасадна панель: шапка, смуги */
+  --color-on-primary: #EEF0EA;  /* текст на зеленому */
+  --color-on-primary-muted: #B9C7BC;
+  --color-sand: #D9C59C;        /* пісочна штукатурка: блок build */
+  --color-accent: #F48900;      /* помаранч логотипа: лише дія і бейдж */
+  --color-accent-hover: #E07D00;
+  --color-accent-ink: #17261F;   /* текст на акценті, 6,32:1 */
+  --color-line: #A9B1A6;        /* декоративні розділювачі */
+
+  /* type */
+  --font-display: "Sofia Sans Condensed", "Sofia Fallback", "Arial Narrow", sans-serif;
+  --font-body: "IBM Plex Sans", "Plex Fallback", Arial, sans-serif;
+  --fs-h1: clamp(2.5rem, 1.2rem + 5.2vw, 5.75rem);
+  --fs-h2: clamp(2.25rem, 1.6rem + 2.2vw, 3.5rem);
+  --fs-figure: clamp(3rem, 2.2rem + 2.8vw, 4.5rem);
+  --fs-h3: clamp(1.5rem, 1.35rem + .5vw, 1.75rem);
+  --fs-body: clamp(1rem, .96rem + .15vw, 1.0625rem);
+  --fs-small: .875rem;
+
+  /* space: rhythm of 8 */
+  --s-1: 8px; --s-2: 16px; --s-3: 24px; --s-4: 40px; --s-5: 64px; --s-6: 104px;
+  --section-gap: clamp(64px, 40px + 4vw, 104px);
+  --gutter: 24px;
+  --side: 20px;
+  --space: var(--side);
+  --container: 1320px;
+  --radius: 2px;
+
+  /* chrome */
+  --header-h: 64px;
+  --btn-h: 56px;
+
+  /* motion */
+  --ease-out: cubic-bezier(.2, .7, .2, 1);
+  --dur: 400ms;
+  --dur-fast: 200ms;
+}
+@media (min-width: 481px) { :root { --side: 24px; } }
+@media (min-width: 1024px) { :root { --side: 40px; --header-h: 72px; --btn-h: 52px; } }

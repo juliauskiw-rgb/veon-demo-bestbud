@@ -1,0 +1,61 @@
+---
+// Footer on stone: logo on a green tile, anchors, contacts, future pages as FutureLink. No legal name (not in the data).
+import { Image } from "astro:assets";
+import FutureLink from "./FutureLink.astro";
+import logo from "../assets/img/logo.png";
+import { nav, phones, email, address, socials, NOTE_SOON } from "../data/site";
+---
+<footer class="site-footer" data-footer>
+  <div class="container site-footer__grid">
+    <div class="site-footer__brand">
+      <a class="site-footer__logo on-primary" href="#top" aria-label="Best Bud, на початок сторінки">
+        <Image src={logo} alt="Best Bud" width={144} densities={[1, 2]} format="webp" loading="lazy" />
+      </a>
+      <p class="small muted">Котеджні містечка під Києвом.</p>
+    </div>
+    <nav class="site-footer__col" aria-label="Розділи сторінки (футер)">
+      <h2 class="site-footer__title">Розділи</h2>
+      <ul>{nav.map((n) => <li><a href={n.href}>{n.label}</a></li>)}</ul>
+    </nav>
+    <div class="site-footer__col">
+      <h2 class="site-footer__title">Контакти</h2>
+      <ul>
+        {phones.map((p) => <li><a class="nowrap" href={p.href}>{p.label}</a></li>)}
+        <li><a href={email.href}>{email.label}</a></li>
+        <li><a class="nowrap" href={address.map} rel="noopener" target="_blank">{address.line}</a></li>
+        {socials.map((s) => <li><a href={s.href} rel="noopener" target="_blank">{s.label}</a></li>)}
+      </ul>
+    </div>
+    <div class="site-footer__col">
+      <h2 class="site-footer__title">Скоро на сайті</h2>
+      <ul>
+        <li><FutureLink note={NOTE_SOON}>Новини</FutureLink></li>
+        <li><FutureLink note={NOTE_SOON}>Контакти всіх відділів</FutureLink></li>
+        <li><FutureLink note={NOTE_SOON}>Політика конфіденційності</FutureLink></li>
+      </ul>
+    </div>
+  </div>
+  <div class="container site-footer__bottom small muted">© {new Date().getFullYear()} Best Bud</div>
+</footer>
+
+<style>
+  .site-footer { padding: var(--s-5) 0 calc(var(--s-4) + 72px); border-top: 1.5px solid var(--color-text); }
+  .site-footer__grid { display: grid; gap: var(--s-4); grid-template-columns: minmax(0, 1fr); }
+  .site-footer__brand { display: grid; gap: var(--s-2); justify-items: start; align-content: start; }
+  .site-footer__logo { display: inline-flex; padding: 16px 20px; background: var(--color-primary); border-radius: var(--radius); }
+  .site-footer__logo :global(img) { width: 132px; height: auto; }
+  .site-footer__title { font: 500 var(--fs-small)/1.4 var(--font-body); color: var(--color-muted); margin-bottom: 8px; }
+  .site-footer__col ul { list-style: none; display: grid; }
+  .site-footer__col a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
+  .site-footer__col a:hover { text-decoration: underline; text-underline-offset: .2em; }
+  .site-footer__bottom { margin-top: var(--s-4); padding-top: var(--s-2); border-top: 1px solid var(--color-line); }
+  @media (min-width: 640px) { .site-footer__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 1024px) {
+    .site-footer { padding-bottom: var(--s-4); }
+    .site-footer__grid { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gutter); }
+    .site-footer__brand { grid-column: 1 / span 3; }
+    .site-footer__grid > :nth-child(2) { grid-column: 4 / span 2; }
+    .site-footer__grid > :nth-child(3) { grid-column: 6 / span 4; }
+    .site-footer__grid > :nth-child(4) { grid-column: 10 / span 3; }
+  }
+</style>

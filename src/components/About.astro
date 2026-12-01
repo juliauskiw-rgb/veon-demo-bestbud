@@ -1,0 +1,53 @@
+---
+// About: experience in the homepage's own words (C-017; C-004 — no «100+»), realized projects by name (products_services[3]).
+import { Picture } from "astro:assets";
+import FutureLink from "./FutureLink.astro";
+import street from "../assets/img/about-street.jpg";
+import { realized, NOTE_SOON } from "../data/site";
+---
+<section id="about" class="section about">
+  <div class="container about__grid">
+    <div class="about__main">
+      <h2>Best Bud — понад 10 років на ринку</h2>
+      <p class="about__lead">Будівельна компанія «Бест Буд» працює в девелопменті й за цей час збудувала більше 10 черг котеджних комплексів.</p>
+      <h3 class="about__sub">Принципи роботи</h3>
+      <ol class="about__principles">
+        <li>Найкращі будівельні матеріали</li>
+        <li>Здача всіх об'єктів у вказані строки</li>
+        <li>Повага до клієнтів</li>
+      </ol>
+    </div>
+    <div class="about__side">
+      <h3 class="about__sub">Реалізовані проєкти</h3>
+      <ul class="about__projects">{realized.map((r) => <li>{r}</li>)}</ul>
+      <div class="about__links">
+        <FutureLink note={NOTE_SOON}>Реалізовані проєкти</FutureLink>
+        <FutureLink note={NOTE_SOON}>Хід будівництва</FutureLink>
+      </div>
+    </div>
+    <div class="about__pano pan">
+      <Picture src={street} alt="Вулиця котеджного містечка Best Bud: туї вздовж бруківки і фасади будинків" formats={["avif", "webp"]} widths={[640, 1024, 1448]} sizes="(min-width: 1400px) 1320px, 100vw" quality={76} loading="lazy" decoding="async" />
+    </div>
+  </div>
+</section>
+
+<style>
+  .about__grid { display: grid; gap: var(--s-5); }
+  .about__main, .about__side { display: grid; gap: var(--s-3); align-content: start; min-width: 0; }
+  .about__lead { font-size: clamp(1.125rem, 1rem + .4vw, 1.3125rem); line-height: 1.45; max-width: 40ch; }
+  .about__sub { font-size: var(--fs-h3); padding-top: var(--s-2); border-top: 1.5px solid var(--color-text); }
+  .about__principles { list-style: none; counter-reset: p; display: grid; }
+  .about__principles li { counter-increment: p; display: grid; grid-template-columns: 2.5rem minmax(0, 1fr); align-items: baseline; padding: 12px 0; border-bottom: 1px solid var(--color-line); font-weight: 500; }
+  .about__principles li::before { content: counter(p); font: 600 1.5rem/1 var(--font-display); color: var(--color-primary); }
+  .about__projects { list-style: none; display: grid; grid-template-columns: minmax(0, 1fr); column-gap: var(--gutter); }
+  .about__projects li { display: flex; align-items: center; min-height: 48px; padding: 8px 0; border-bottom: 1px solid var(--color-line); font: 600 clamp(1.25rem, 1.1rem + .5vw, 1.5rem)/1.15 var(--font-display); }
+  .about__pano { grid-column: 1 / -1; aspect-ratio: 1448 / 410; overflow: hidden; border-radius: var(--radius); background: var(--color-surface); }
+  .about__pano :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  @media (min-width: 560px) { .about__projects { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .about__links { display: flex; flex-wrap: wrap; gap: 4px var(--s-3); }
+  @media (min-width: 1024px) {
+    .about__grid { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gutter); }
+    .about__main { grid-column: 1 / span 5; }
+    .about__side { grid-column: 7 / span 6; }
+  }
+</style>
